@@ -1,0 +1,65 @@
+<!-- Add at end of <body> -->
+<button id="downloadZipBtn" style="position: fixed; bottom: 80px; right: 20px; padding: 10px; background:#4a90e2; color:#fff; border:none; border-radius:5px; cursor:pointer;">
+  Download Web-App ZIP
+</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+document.getElementById('downloadZipBtn').addEventListener('click', async () => {
+  const zip = new JSZip();
+
+  // Add your main HTML file
+  const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TapRewardz</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- include your CSS inline or via link -->
+  <style> /* … your CSS … */ </style>
+</head>
+<body>
+  <!-- … your full HTML from earlier … -->
+</body>
+</html>`;
+  zip.file("index.html", htmlContent);
+
+  // Add manifest file
+  const manifestJson = {
+    "name": "TapRewardz",
+    "short_name": "TapRewardz",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "icons": [
+      {
+        "src": "icon-192.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      },
+      {
+        "src": "icon-512.png",
+        "sizes": "512x512",
+        "type": "image/png"
+      }
+    ]
+  };
+  zip.file("manifest.json", JSON.stringify(manifestJson, null, 2));
+
+  // Add icon assets (you’ll need to have them as base64 or blob)
+  // For demonstration, placeholder small PNGs (you should replace with actual icon data)
+  const placeholderPngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AArgB9+rbHMEAAAAASUVORK5CYII=";
+  zip.file("icon-192.png", placeholderPngBase64, { base64: true });
+  zip.file("icon-512.png", placeholderPngBase64, { base64: true });
+
+  // Generate and trigger download
+  const content = await zip.generateAsync({ type: "blob" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(content);
+  link.download = "TapRewardz_webapp.zip";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(link.href);
+});
+</script>
